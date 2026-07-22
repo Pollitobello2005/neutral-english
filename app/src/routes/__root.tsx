@@ -15,7 +15,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Neutral English — Inglés empresarial para mexicanos" },
+      { title: "Neutral English — Inglés para profesionales" },
       { name: "description", content: "El método de inglés empresarial diseñado para profesionales mexicanos. Pierdes el miedo. Ganas claridad. Suenas a ti." },
       { name: "author", content: "Neutral English" },
       { property: "og:title", content: "Neutral English — Inglés empresarial para mexicanos" },

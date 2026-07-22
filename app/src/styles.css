@@ -4,72 +4,72 @@
 @import "tailwindcss" source(none);
 @source "../src";
 
-/* Custom theme tokens for Neutral English — Apple-minimal */
+/* Neutral English — Corporate minimal */
 @theme {
-  --color-brand-green: #22c55e;
-  --color-brand-green-50: #f0fdf4;
-  --color-brand-green-500: #22c55e;
-  --color-brand-green-600: #16a34a;
-  --color-brand-dark: #000000;
-  --color-brand-surface: #0a0a0a;
-  --color-brand-surface-2: #111111;
-  --color-brand-surface-3: #1c1c1e;
-  --color-brand-text: #ffffff;
-  --color-brand-muted: #a1a1aa;
-  --color-brand-subtle: #52525b;
-  --color-brand-border: rgba(255, 255, 255, 0.08);
-  --color-brand-border-strong: rgba(255, 255, 255, 0.12);
+  --color-ink: #070b14;
+  --color-ink-2: #0b1220;
+  --color-ink-3: #111827;
+  --color-navy: #0d1b3e;
+  --color-navy-2: #132454;
+  --color-emerald: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-500: #10b981;
+  --color-emerald-400: #34d399;
+  --color-white: #ffffff;
+  --color-zinc-50: #fafafa;
+  --color-zinc-100: #f4f4f5;
+  --color-zinc-200: #e4e4e7;
+  --color-zinc-300: #d4d4d8;
+  --color-zinc-400: #a1a1aa;
+  --color-zinc-500: #71717a;
+  --color-zinc-600: #52525b;
+  --color-zinc-700: #3f3f46;
+  --color-zinc-800: #27272a;
+  --color-zinc-900: #18181b;
 
-  --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
-  --font-body: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
-  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, "JetBrains Mono", monospace;
+  --font-display: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", "JetBrains Mono", monospace;
 
   --spacing: 0.25rem;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Base — Apple minimal */
+/* Base */
 @layer base {
   html {
-    background: #000;
+    background: #070b14;
     color: #fff;
     color-scheme: dark;
     scroll-behavior: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: "ss01", "cv01";
   }
 
   body {
     min-height: 100dvh;
-    background: #000;
+    background: #070b14;
     color: #fff;
-    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", system-ui, sans-serif;
     font-weight: 400;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.011em;
   }
 
   * {
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.07);
   }
 
   ::selection {
-    background: #22c55e;
-    color: #000;
+    background: #10b981;
+    color: #070b14;
   }
 
   h1, h2, h3, h4 {
-    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", system-ui, sans-serif;
     font-weight: 600;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.029em;
     line-height: 1.05;
-  }
-
-  p {
-    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
-    letter-spacing: -0.005em;
-    line-height: 1.5;
   }
 }
 
@@ -79,48 +79,59 @@
   }
 
   .font-display {
-    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
-    letter-spacing: -0.03em;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", system-ui, sans-serif;
+    letter-spacing: -0.029em;
   }
 
   .font-mono-apple {
-    font-family: "SF Mono", ui-monospace, SFMono-Regular, "JetBrains Mono", monospace;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", "JetBrains Mono", monospace;
+  }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .glass-strong {
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #34d399 0%, #10b981 50%, #059669 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-grid {
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 50% at 50% 0%, #000 50%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 50% at 50% 0%, #000 50%, transparent 100%);
+  }
+
+  .glow-emerald {
+    box-shadow: 0 0 80px -20px rgba(16, 185, 129, 0.4);
+  }
+
+  .magnetic-wrap {
+    display: inline-flex;
+    will-change: transform;
   }
 }
 
-/* Hide scrollbar for horizontal scroll sections */
+/* Hide scrollbar */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
-}
-
-/* Smooth reveal text chars */
-.char-wrap {
-  display: inline-block;
-  overflow: hidden;
-  line-height: 1.05;
-}
-.char-inner {
-  display: inline-block;
-  will-change: transform;
-}
-
-/* Magnetic wrapper */
-.magnetic-wrap {
-  display: inline-flex;
-  will-change: transform;
-}
-
-/* Grain overlay for premium feel */
-.grain-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.03;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
