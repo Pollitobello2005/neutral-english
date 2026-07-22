@@ -4,42 +4,50 @@
 @import "tailwindcss" source(none);
 @source "../src";
 
-/* Custom theme tokens for Neutral English */
+/* Custom theme tokens for Neutral English — Apple-minimal */
 @theme {
-  --color-brand-blue: #0A2463;
-  --color-brand-green: #3E8914;
-  --color-brand-green-light: #4DAF1A;
-  --color-brand-dark: #0F172A;
-  --color-brand-light: #F8FAFC;
-  --color-brand-muted: #64748B;
-  --color-brand-surface: #1E293B;
-  --color-brand-card: #1E293B;
+  --color-brand-green: #22c55e;
+  --color-brand-green-50: #f0fdf4;
+  --color-brand-green-500: #22c55e;
+  --color-brand-green-600: #16a34a;
+  --color-brand-dark: #000000;
+  --color-brand-surface: #0a0a0a;
+  --color-brand-surface-2: #111111;
+  --color-brand-surface-3: #1c1c1e;
+  --color-brand-text: #ffffff;
+  --color-brand-muted: #a1a1aa;
+  --color-brand-subtle: #52525b;
+  --color-brand-border: rgba(255, 255, 255, 0.08);
+  --color-brand-border-strong: rgba(255, 255, 255, 0.12);
 
-  --font-display: "Cabinet Grotesk", sans-serif;
-  --font-body: "Geist", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+  --font-body: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, "JetBrains Mono", monospace;
 
   --spacing: 0.25rem;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Base styles */
+/* Base — Apple minimal */
 @layer base {
   html {
-    background-color: #0F172A;
-    color: #F8FAFC;
+    background: #000;
+    color: #fff;
     color-scheme: dark;
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss01", "cv01";
   }
 
   body {
     min-height: 100dvh;
-    background-color: #0F172A;
-    color: #F8FAFC;
-    font-family: "Geist", sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    background: #000;
+    color: #fff;
+    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
 
   * {
@@ -47,8 +55,21 @@
   }
 
   ::selection {
-    background: #3E8914;
-    color: #0F172A;
+    background: #22c55e;
+    color: #000;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  p {
+    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    letter-spacing: -0.005em;
+    line-height: 1.5;
   }
 }
 
@@ -56,47 +77,50 @@
   .text-balance {
     text-wrap: balance;
   }
+
+  .font-display {
+    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    letter-spacing: -0.03em;
+  }
+
+  .font-mono-apple {
+    font-family: "SF Mono", ui-monospace, SFMono-Regular, "JetBrains Mono", monospace;
+  }
 }
 
-/* Font imports */
-@font-face {
-  font-family: "Cabinet Grotesk";
-  src: url("https://api.fontsource.org/v1/fonts/cabinet-grotesk/latin-700-normal.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
+/* Hide scrollbar for horizontal scroll sections */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-@font-face {
-  font-family: "Cabinet Grotesk";
-  src: url("https://api.fontsource.org/v1/fonts/cabinet-grotesk/latin-900-normal.woff2") format("woff2");
-  font-weight: 900;
-  font-display: swap;
+/* Smooth reveal text chars */
+.char-wrap {
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.05;
+}
+.char-inner {
+  display: inline-block;
+  will-change: transform;
 }
 
-@font-face {
-  font-family: "Geist";
-  src: url("https://api.fontsource.org/v1/fonts/geist/latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
+/* Magnetic wrapper */
+.magnetic-wrap {
+  display: inline-flex;
+  will-change: transform;
 }
 
-@font-face {
-  font-family: "Geist";
-  src: url("https://api.fontsource.org/v1/fonts/geist/latin-500-normal.woff2") format("woff2");
-  font-weight: 500;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Geist";
-  src: url("https://api.fontsource.org/v1/fonts/geist/latin-600-normal.woff2") format("woff2");
-  font-weight: 600;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("https://api.fontsource.org/v1/fonts/jetbrains-mono/latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
+/* Grain overlay for premium feel */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.03;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }

@@ -7,7 +7,6 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
-import type { ReactNode } from "react";
 
 const queryClient = new QueryClient();
 
@@ -16,18 +15,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Neutral English &mdash; Habla ingl&eacute;s sin perder tu acento" },
-      { name: "description", content: "Clases de ingl&eacute;s en M&eacute;xico con m&eacute;todo Neutro. Aprende a hablar ingl&eacute;s con confianza, sin perder tu identidad. Clases online, profesores certificados." },
+      { title: "Neutral English — Inglés empresarial para mexicanos" },
+      { name: "description", content: "El método de inglés empresarial diseñado para profesionales mexicanos. Pierdes el miedo. Ganas claridad. Suenas a ti." },
       { name: "author", content: "Neutral English" },
-      { property: "og:title", content: "Neutral English &mdash; Habla ingl&eacute;s sin perder tu acento" },
-      { property: "og:description", content: "Clases de ingl&eacute;s en M&eacute;xico con m&eacute;todo Neutro. Aprende a hablar ingl&eacute;s con confianza, sin perder tu identidad." },
+      { property: "og:title", content: "Neutral English — Inglés empresarial para mexicanos" },
+      { property: "og:description", content: "El método de inglés empresarial diseñado para profesionales mexicanos. Habla inglés con confianza, sin perder tu acento." },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "/assets/hero-student.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/svg+xml", href: "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>NE</text></svg>" },
+      { rel: "icon", type: "image/svg+xml", href: "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23000%22/><text x=%2250%22 y=%22.9em%22 text-anchor=%22middle%22 font-size=%2270%22 font-weight=%22bold%22 fill=%22white%22>NE</text></svg>" },
     ],
   }),
   component: RootComponent,
@@ -39,7 +38,7 @@ function RootComponent() {
       <head>
         <HeadContent />
       </head>
-      <body className="bg-brand-dark text-brand-light font-body antialiased">
+      <body className="bg-black text-white antialiased">
         <QueryClientProvider client={queryClient}>
           <Outlet />
         </QueryClientProvider>

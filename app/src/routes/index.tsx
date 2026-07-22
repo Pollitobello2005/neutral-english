@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState, useRef, useMemo } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ArrowRight, CheckCircle, Star, Globe, ChatCircle, Headphones, Pencil, SealCheck } from "@phosphor-icons/react";
+import { useEffect, useState, useRef, useMemo, useCallback } from "react";
+import { motion, useReducedMotion, useScroll, useTransform, useSpring, useInView, AnimatePresence } from "motion/react";
+import { ArrowRight, Star, Check, Play, CaretRight } from "@phosphor-icons/react";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -11,17 +11,16 @@ function HomePage() {
   const reduceMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-
   if (!mounted) return null;
 
   return (
-    <main className="relative overflow-hidden">
+    <main className="relative bg-black text-white overflow-hidden">
       <Nav />
       <HeroSection />
-      <LogoWall />
-      <ProgramsSection />
-      <MethodologySection />
-      <TestimonialsSection />
+      <StatsBand />
+      <ProgramsHorizontal />
+      <MethodologyStack />
+      <ResultsSection />
       <PricingSection />
       <FinalCTA />
       <Footer />
@@ -29,300 +28,436 @@ function HomePage() {
   );
 }
 
-/* ---------- Nav ---------- */
+/* =========================================================
+   NAV
+   ========================================================= */
 function Nav() {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? "bg-brand-dark/90 backdrop-blur-xl border-b border-white/5" : "bg-transparent"}`}>
+    <motion.nav
+      initial={{ y: -40, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        scrolled ? "bg-black/80 backdrop-blur-2xl border-b border-white/5" : "bg-transparent"
+      }`}
+    >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        <a href="/" className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-green text-sm font-bold text-brand-dark font-display tracking-tight">NE</div>
-          <span className="font-display text-lg font-bold tracking-tight text-white">Neutral English</span>
+        <a href="/" className="flex items-center gap-2.5">
+          <div className="relative flex h-7 w-7 items-center justify-center rounded-md bg-white">
+            <span className="text-[11px] font-bold text-black tracking-tight">NE</span>
+          </div>
+          <span className="text-[15px] font-semibold tracking-tight text-white">Neutral English</span>
         </a>
         <div className="hidden items-center gap-8 md:flex">
-          <a href="#programas" className="text-sm text-brand-muted transition-colors hover:text-white">Programas</a>
-          <a href="#metodologia" className="text-sm text-brand-muted transition-colors hover:text-white">Metodo</a>
-          <a href="#testimonios" className="text-sm text-brand-muted transition-colors hover:text-white">Testimonios</a>
-          <a href="#precios" className="text-sm text-brand-muted transition-colors hover:text-white">Precios</a>
-          <a href="#cta" className="rounded-full bg-brand-green px-5 py-2 text-sm font-medium text-brand-dark transition-all hover:bg-brand-green-light active:scale-[0.98]">
-            Empieza gratis
+          <a href="#programas" className="text-[13px] text-zinc-400 transition-colors hover:text-white">Programas</a>
+          <a href="#metodo" className="text-[13px] text-zinc-400 transition-colors hover:text-white">Método</a>
+          <a href="#resultados" className="text-[13px] text-zinc-400 transition-colors hover:text-white">Resultados</a>
+          <a href="#precios" className="text-[13px] text-zinc-400 transition-colors hover:text-white">Precios</a>
+        </div>
+        <div className="flex items-center gap-3">
+          <a href="#" className="hidden text-[13px] text-zinc-400 transition-colors hover:text-white sm:block">Iniciar sesión</a>
+          <a href="#cta" className="group inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] font-medium text-black transition-all hover:bg-zinc-200 active:scale-[0.97]">
+            Empezar
+            <ArrowRight size={12} weight="bold" />
           </a>
         </div>
       </div>
-    </nav>
+    </motion.nav>
   );
 }
 
-/* ---------- Hero ---------- */
+/* =========================================================
+   HERO
+   ========================================================= */
 function HeroSection() {
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
-    target: sectionRef,
+    target: heroRef,
     offset: ["start start", "end start"],
   });
-  const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
-  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-  const titleY = useTransform(scrollYProgress, [0, 0.6], [0, -60]);
+  const imgScale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
+  const imgY = useTransform(scrollYProgress, [0, 1], [0, 60]);
+  const titleY = useTransform(scrollYProgress, [0, 1], [0, -30]);
+  const subOpacity = useTransform(scrollYProgress, [0, 0.4], [1, 0]);
+
+  const titleLines = ["Habla inglés.", "Sin acento falso.", "Con confianza real."];
 
   return (
-    <section ref={sectionRef} className="relative min-h-dvh flex items-center overflow-hidden pt-24">
-      <motion.div className="absolute inset-0 z-0" style={{ scale: imageScale }}>
-        <div className="absolute inset-0 z-10 bg-gradient-to-r from-brand-dark/80 via-brand-dark/30 to-brand-dark/80" />
+    <section ref={heroRef} className="relative min-h-[100svh] flex items-center overflow-hidden">
+      {/* Background image with parallax */}
+      <motion.div
+        style={{ scale: imgScale, y: imgY }}
+        className="absolute inset-0 z-0"
+      >
+        <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/40 via-black/20 to-black" />
+        <div className="absolute inset-0 z-20 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
         <img
           src="/assets/hero-student.jpg"
-          alt="Estudiante de Neutral English"
-          className="h-full w-full object-cover"
+          alt=""
+          className="h-full w-full object-cover object-center"
         />
       </motion.div>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start gap-8 px-6 py-20 md:flex-row md:items-center md:py-0">
-        <motion.div className="max-w-2xl" style={{ y: titleY, opacity }}>
-          <div className="mb-4 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-green/30 bg-brand-green/10 px-3 py-1 text-xs font-medium text-brand-green">
-              <Globe size={14} weight="bold" />
-              Clases online en vivo
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-32">
+        <motion.div style={{ y: titleY }} className="max-w-3xl">
+          {/* Eyebrow pill */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-8"
+          >
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[12px] text-zinc-300 backdrop-blur-md">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-green-500" />
+              </span>
+              Curso 2026 abierto — Cupos limitados
             </span>
-          </div>
-          <h1 className="font-display text-5xl font-bold leading-none tracking-tighter text-white md:text-7xl">
-            Habla ingl&eacute;s
-            <br />
-            <span className="text-brand-green">sin perder</span>
-            <br />
-            tu acento
-          </h1>
-          <p className="mt-6 max-w-lg text-base leading-relaxed text-brand-muted md:text-lg">
-            En Neutral English aprendes a comunicarte con confianza. Nuestro metodo Neutro respeta tu identidad y te da las herramientas para sonar claro, natural y profesional.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <a href="#cta" className="group inline-flex items-center gap-2 rounded-full bg-brand-green px-7 py-3.5 text-sm font-semibold text-brand-dark transition-all hover:bg-brand-green-light active:scale-[0.98]">
-              Empieza gratis
-              <span className="group-hover:translate-x-1 transition-transform"><ArrowRight size={18} weight="bold" /></span>
-            </a>
-            <a href="#programas" className="inline-flex items-center gap-2 rounded-full border border-white/15 px-7 py-3.5 text-sm font-medium text-white/80 transition-all hover:border-white/30 hover:text-white active:scale-[0.98]">
-              Ver programas
-            </a>
-          </div>
-        </motion.div>
+          </motion.div>
 
-        <div className="hidden flex-1 items-center justify-center md:flex">
-          <AudioWaves />
+          {/* Title — line by line reveal */}
+          <h1 className="text-[clamp(2.75rem,8vw,6.5rem)] font-semibold leading-[0.95] tracking-tight text-white">
+            {titleLines.map((line, i) => (
+              <div key={i} className="overflow-hidden">
+                <motion.div
+                  initial={{ y: "100%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 0.9, delay: 0.4 + i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {line}
+                </motion.div>
+              </div>
+            ))}
+          </h1>
+
+          {/* Subtitle */}
+          <motion.div style={{ opacity: subOpacity }}>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.85, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-8 max-w-lg text-[17px] leading-relaxed text-zinc-400"
+            >
+              El método de inglés empresarial diseñado para profesionales mexicanos.
+              Pierdes el miedo. Ganas claridad. Suenas a ti.
+            </motion.p>
+
+            {/* CTAs */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-10 flex flex-wrap items-center gap-4"
+            >
+              <MagneticButton>
+                <a href="#cta" className="group inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-[14px] font-semibold text-black transition-all hover:bg-zinc-100 active:scale-[0.98]">
+                  Prueba gratis
+                  <ArrowRight size={14} weight="bold" />
+                </a>
+              </MagneticButton>
+              <a href="#metodo" className="group inline-flex items-center gap-2 rounded-full border border-white/15 px-7 py-3.5 text-[14px] font-medium text-white/80 transition-all hover:border-white/30 hover:text-white active:scale-[0.98]">
+                <Play size={14} weight="fill" />
+                Ver método
+              </a>
+            </motion.div>
+
+            {/* Trust strip */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 1.4, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-14 flex items-center gap-6"
+            >
+              <div className="flex -space-x-2">
+                {["A", "C", "V", "D"].map((letter, i) => (
+                  <div
+                    key={i}
+                    className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-black bg-zinc-800 text-[11px] font-medium text-white"
+                  >
+                    {letter}
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-col">
+                <div className="flex items-center gap-1">
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <span className="text-amber-400"><Star size={12} weight="fill" /></span>
+                  ))}
+                </div>
+                <p className="text-[12px] text-zinc-500">+5,200 estudiantes en México</p>
+              </div>
+            </motion.div>
+          </motion.div>
+        </motion.div>
+      </div>
+
+      {/* Scroll indicator */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6, delay: 1.8 }}
+        className="absolute bottom-10 left-1/2 -translate-x-1/2"
+      >
+        <motion.div
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          className="flex h-10 w-6 items-start justify-center rounded-full border border-white/15"
+        >
+          <div className="mt-1.5 h-1.5 w-0.5 rounded-full bg-white/60" />
+        </motion.div>
+      </motion.div>
+    </section>
+  );
+}
+
+/* =========================================================
+   STATS BAND
+   ========================================================= */
+function StatsBand() {
+  const stats = useMemo(() => [
+    { value: "94%", label: "de avance en 3 meses" },
+    { value: "5,200+", label: "estudiantes activos" },
+    { value: "4.9/5", label: "calificación promedio" },
+    { value: "24/7", label: "acceso a IA conversacional" },
+  ], []);
+
+  return (
+    <section className="border-y border-white/5 bg-black py-16">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+          {stats.map((stat, i) => (
+            <AnimatedNumber
+              key={stat.label}
+              value={stat.value}
+              label={stat.label}
+              delay={i * 0.1}
+            />
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-function AudioWaves() {
+function AnimatedNumber({ value, label, delay = 0 }: { value: string; label: string; delay?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.5 });
   const reduceMotion = useReducedMotion();
-  if (reduceMotion) {
-    return (
-      <div className="flex items-center gap-4">
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <div key={i} className="h-24 w-1.5 rounded-full bg-brand-green/40" />
-        ))}
-      </div>
-    );
-  }
 
   return (
-    <div className="flex items-center gap-[6px]">
-      {[0.3, 0.5, 0.8, 0.6, 0.9, 0.7, 0.4, 0.2].map((height, i) => (
-        <motion.div
-          key={i}
-          className="w-1.5 rounded-full bg-brand-green/60"
-          animate={{
-            height: [20, 60 + height * 60, 20],
-          }}
-          transition={{
-            duration: 1.2 + i * 0.15,
-            repeat: Infinity,
-            ease: "easeInOut",
-            delay: i * 0.1,
-          }}
-        />
-      ))}
+    <div ref={ref} className="flex flex-col gap-1.5">
+      <motion.div
+        initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+        className="text-[clamp(2rem,5vw,3.5rem)] font-semibold tracking-tight text-white"
+      >
+        {value}
+      </motion.div>
+      <motion.p
+        initial={reduceMotion ? false : { opacity: 0 }}
+        animate={isInView ? { opacity: 1 } : {}}
+        transition={{ duration: 0.6, delay: delay + 0.15 }}
+        className="text-[13px] text-zinc-500"
+      >
+        {label}
+      </motion.p>
     </div>
   );
 }
 
-/* ---------- Logo Wall ---------- */
-function LogoWall() {
-  const logos = useMemo(() => [
-    { name: "CDMX", label: "Ciudad de Mexico" },
-    { name: "MTY", label: "Monterrey" },
-    { name: "GDL", label: "Guadalajara" },
-    { name: "QRO", label: "Queretaro" },
-    { name: "PUE", label: "Puebla" },
-    { name: "MEX", label: "En todo Mexico" },
-  ], []);
-
-  return (
-    <section className="border-y border-white/5 py-12">
-      <div className="mx-auto max-w-7xl px-6">
-        <p className="mb-8 text-center text-xs font-medium uppercase tracking-[0.2em] text-brand-muted">
-          Estudiantes en todo Mexico
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
-          {logos.map((logo) => (
-            <div key={logo.name} className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-green/10 text-xs font-bold text-brand-green font-mono">
-                {logo.name}
-              </div>
-              <span className="text-sm font-medium text-white/60">{logo.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Programs ---------- */
-function ProgramsSection() {
+/* =========================================================
+   PROGRAMS — HORIZONTAL SCROLL PINNED
+   ========================================================= */
+function ProgramsHorizontal() {
   const reduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
   const programs = useMemo(() => [
     {
-      icon: ChatCircle,
-      title: "Conversacion",
-      desc: "Practica con hablantes nativos en sesiones en vivo. Pierde el miedo a hablar desde la primera clase.",
-      color: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-    },
-    {
-      icon: Headphones,
-      title: "Listening & Speaking",
-      desc: "Entrena tu oido con acentos reales. Acento neutro mexicano mas variaciones internacionales.",
-      color: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-    },
-    {
-      icon: Pencil,
-      title: "Writing Profesional",
-      desc: "Redaccion de correos, ensayos y documentos laborales. Correccion personalizada por IA y tutores.",
-      color: "bg-violet-500/10 text-violet-400 border-violet-500/20",
-    },
-    {
-      icon: SealCheck,
-      title: "Certificacion TOEFL/IELTS",
-      desc: "Preparacion intensiva para examenes internacionales. Simulacros semanales con resultados inmediatos.",
-      color: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-    },
-  ], []);
-
-  return (
-    <section id="programas" className="relative py-28">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="mb-16 max-w-2xl">
-          <p className="mb-3 font-mono text-xs font-medium uppercase tracking-[0.2em] text-brand-green">Programas</p>
-          <h2 className="font-display text-4xl font-bold leading-tight tracking-tighter text-white md:text-5xl">
-            Tu plan, tu ritmo
-          </h2>
-          <p className="mt-4 max-w-lg text-base leading-relaxed text-brand-muted">
-            Cada programa esta disenado para un objetivo distinto. Elige el que mas se alinee con tu meta y empieza hoy.
-          </p>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2">
-          {programs.map((prog, i) => (
-            <motion.div
-              key={prog.title}
-              initial={reduceMotion ? false : { opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.5, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="group relative overflow-hidden rounded-2xl border border-white/5 bg-white/[0.03] p-8 transition-all hover:border-white/10 hover:bg-white/[0.06]"
-            >
-              <div className={`mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl border ${prog.color}`}>
-                <prog.icon size={24} weight="bold" />
-              </div>
-              <h3 className="mb-2 text-xl font-semibold text-white">{prog.title}</h3>
-              <p className="text-sm leading-relaxed text-brand-muted">{prog.desc}</p>
-              <div className="mt-6 flex items-center gap-1 text-sm font-medium text-brand-green">
-                Saber mas
-                <ArrowRight size={14} weight="bold" />
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Methodology ---------- */
-function MethodologySection() {
-  const reduceMotion = useReducedMotion();
-  const steps = useMemo(() => [
-    {
       num: "01",
-      title: "Diagnostico",
-      desc: "Evaluamos tu nivel actual con una prueba de speaking, listening y writing. Sin presion, sin juicios.",
-      stat: "15 min",
-      statLabel: "de evaluacion",
+      title: "Business English",
+      desc: "Presentaciones, correos, reuniones internacionales. El inglés que necesitas para subir de puesto.",
+      color: "from-white/5 to-white/[0.02]",
+      accent: "bg-white/10 text-white",
+      topics: ["Presentaciones ejecutivas", "Correos profesionales", "Negociación", "Entrevistas de trabajo"],
     },
     {
       num: "02",
-      title: "Practica Inmersiva",
-      desc: "Sesiones 1:1 con tutores certificados mas ejercicios con IA generativa. Hablas desde el dia uno.",
-      stat: "3 sesiones",
-      statLabel: "por semana",
+      title: "Conversación Fluida",
+      desc: "Pierde el miedo a hablar. Sesiones 1:1 con tutores nativos. Empiezas a hablar desde el día 1.",
+      color: "from-green-500/10 to-transparent",
+      accent: "bg-green-500/15 text-green-400",
+      topics: ["Speaking 1:1 diario", "Pronunciación neutra", "Vocabulario de la vida real", "Manejo de la duda"],
     },
     {
       num: "03",
-      title: "Resultados Medibles",
-      desc: "Cada 4 semanas medimos tu progreso con metricas reales. Ajustamos el plan segun tu avance.",
-      stat: "90%",
-      statLabel: "avance en 3 meses",
+      title: "Certificación TOEFL / IELTS",
+      desc: "Prepárate para el examen con simulacros reales y coaching personalizado. Resultados garantizados.",
+      color: "from-blue-500/10 to-transparent",
+      accent: "bg-blue-500/15 text-blue-400",
+      topics: ["Simulacros semanales", "Corrección de writing", "Estrategias de reading", "Speaking con examinador"],
+    },
+    {
+      num: "04",
+      title: "Writing Profesional",
+      desc: "De correos a propuestas. Aprende a escribir con claridad, estilo y autoridad.",
+      color: "from-purple-500/10 to-transparent",
+      accent: "bg-purple-500/15 text-purple-400",
+      topics: ["Correos ejecutivos", "Propuestas comerciales", "Reportes técnicos", "Redacción LinkedIn"],
+    },
+  ], []);
+
+  // Horizontal scroll effect via GSAP
+  useEffect(() => {
+    if (reduceMotion) return;
+    const section = sectionRef.current;
+    const track = trackRef.current;
+    if (!section || !track) return;
+
+    const handleScroll = () => {
+      const rect = section.getBoundingClientRect();
+      const progress = -rect.top / (rect.height - window.innerHeight);
+      const clampedProgress = Math.max(0, Math.min(1, progress));
+      const maxTranslate = track.scrollWidth - window.innerWidth;
+      track.style.transform = `translateX(-${clampedProgress * maxTranslate}px)`;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [reduceMotion]);
+
+  return (
+    <section
+      id="programas"
+      ref={sectionRef}
+      className="relative h-[300vh] bg-black"
+    >
+      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
+        <div className="mx-auto w-full max-w-7xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-12"
+          >
+            <p className="mb-3 text-[12px] font-medium uppercase tracking-[0.2em] text-green-500">Programas</p>
+            <h2 className="max-w-3xl text-[clamp(2rem,5vw,4rem)] font-semibold leading-[1.05] tracking-tight text-white">
+              El inglés que necesitas,<br />para el nivel que quieres llegar.
+            </h2>
+          </motion.div>
+        </div>
+
+        <div ref={trackRef} className="flex gap-6 px-6 will-change-transform">
+          {programs.map((prog, i) => (
+            <div
+              key={prog.title}
+              className={`flex h-[520px] w-[380px] shrink-0 flex-col justify-between rounded-3xl border border-white/5 bg-gradient-to-b ${prog.color} p-8`}
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[13px] font-mono text-zinc-500">{prog.num}</span>
+                  <span className={`rounded-full px-3 py-1 text-[11px] font-medium ${prog.accent}`}>
+                    {i === 1 ? "Más popular" : "Programa"}
+                  </span>
+                </div>
+                <h3 className="mt-6 text-[28px] font-semibold leading-tight tracking-tight text-white">
+                  {prog.title}
+                </h3>
+                <p className="mt-3 text-[14px] leading-relaxed text-zinc-400">
+                  {prog.desc}
+                </p>
+              </div>
+              <div>
+                <ul className="mb-6 space-y-2.5">
+                  {prog.topics.map((t) => (
+                    <li key={t} className="flex items-center gap-2.5 text-[13px] text-zinc-300">
+                      <span className="text-green-500"><Check size={14} weight="bold" /></span>
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href="#cta"
+                  className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-white transition-all hover:gap-2.5"
+                >
+                  Saber más
+                  <CaretRight size={14} weight="bold" />
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mx-auto mt-10 flex w-full max-w-7xl items-center justify-between px-6">
+          <p className="text-[12px] text-zinc-600">Desplázate para explorar</p>
+          <div className="flex gap-1.5">
+            {programs.map((_, i) => (
+              <div key={i} className="h-1 w-8 rounded-full bg-white/10" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================
+   METHODOLOGY — STICKY STACK
+   ========================================================= */
+function MethodologyStack() {
+  const cards = useMemo(() => [
+    {
+      step: "Paso 01",
+      title: "Diagnóstico preciso",
+      desc: "Una evaluación de 15 minutos de speaking, listening y writing. Sin presión, sin juicios. Sabes exactamente en qué nivel estás y qué necesitas.",
+      detail: "Evaluación personalizada + plan de estudio a tu medida.",
+      bg: "bg-zinc-950",
+    },
+    {
+      step: "Paso 02",
+      title: "Inmersión diaria",
+      desc: "Sesiones 1:1 con tutores certificados, ejercicios con IA que se adaptan a tu nivel, y práctica de conversación real todos los días.",
+      detail: "Hablas más en un mes que en un año de escuela tradicional.",
+      bg: "bg-black",
+    },
+    {
+      step: "Paso 03",
+      title: "Resultados medibles",
+      desc: "Cada semana ves tu progreso. Métricas reales de fluidez, pronunciación y vocabulario. Ajustamos el plan según tu avance.",
+      detail: "94% de los estudiantes avanzan un nivel en 3 meses.",
+      bg: "bg-zinc-950",
     },
   ], []);
 
   return (
-    <section id="metodologia" className="relative py-28">
-      <div className="absolute inset-0 overflow-hidden">
-        <img src="/assets/atmosphere-bg.jpg" alt="" className="h-full w-full object-cover opacity-[0.04]" />
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-7xl px-6">
-        <div className="mb-20 max-w-2xl">
-          <p className="mb-3 font-mono text-xs font-medium uppercase tracking-[0.2em] text-brand-green">Metodo Neutro</p>
-          <h2 className="font-display text-4xl font-bold leading-tight tracking-tighter text-white md:text-5xl">
-            Como funciona
+    <section id="metodo" className="relative bg-black py-32">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="mb-20 max-w-3xl">
+          <p className="mb-3 text-[12px] font-medium uppercase tracking-[0.2em] text-green-500">Método</p>
+          <h2 className="text-[clamp(2rem,5vw,4rem)] font-semibold leading-[1.05] tracking-tight text-white">
+            Simple. Efectivo.<br />Sin relleno.
           </h2>
-          <p className="mt-4 max-w-lg text-base leading-relaxed text-brand-muted">
-            No hay formulas magicas. Hay un sistema probado, consistencia y acompanamiento real.
+          <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-zinc-400">
+            No hay fórmulas mágicas. Hay un sistema probado que te lleva de "no me atrevo"
+            a "hablo con confianza" en meses, no años.
           </p>
         </div>
 
-        <div className="relative">
-          <div className="absolute left-[18px] top-0 h-full w-px bg-white/10 md:left-1/2 md:-translate-x-px" />
-
-          {steps.map((step, i) => (
-            <motion.div
-              key={step.num}
-              initial={reduceMotion ? false : { opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6, delay: i * 0.15, ease: [0.16, 1, 0.3, 1] }}
-              className={`relative mb-16 flex flex-col gap-6 last:mb-0 md:flex-row md:items-start md:gap-12 ${i % 2 === 0 ? "" : "md:flex-row-reverse"}`}
-            >
-              <div className="absolute left-0 top-1 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-brand-green text-xs font-bold text-brand-dark md:left-1/2 md:-translate-x-1/2">
-                {step.num}
-              </div>
-              <div className="ml-14 md:ml-0 md:w-[calc(50%-3rem)]">
-                <h3 className="mb-2 text-2xl font-bold text-white font-display">{step.title}</h3>
-                <p className="text-sm leading-relaxed text-brand-muted">{step.desc}</p>
-              </div>
-              <div className="ml-14 md:ml-0 md:w-[calc(50%-3rem)]">
-                <div className="mt-4 rounded-2xl border border-white/5 bg-white/[0.03] p-5 md:mt-0">
-                  <p className="font-mono text-3xl font-bold text-brand-green">{step.stat}</p>
-                  <p className="mt-1 text-xs text-brand-muted">{step.statLabel}</p>
-                </div>
-              </div>
-            </motion.div>
+        <div className="grid gap-6 md:grid-cols-3">
+          {cards.map((card, i) => (
+            <MethodologyCard key={card.step} card={card} index={i} />
           ))}
         </div>
       </div>
@@ -330,52 +465,82 @@ function MethodologySection() {
   );
 }
 
-/* ---------- Testimonials ---------- */
-function TestimonialsSection() {
+function MethodologyCard({ card, index }: { card: any; index: number }) {
   const reduceMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.3 });
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={reduceMotion ? false : { opacity: 0, y: 40 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.7, delay: index * 0.12, ease: [0.22, 1, 0.36, 1] }}
+      className={`group relative flex h-full flex-col rounded-3xl border border-white/5 ${card.bg} p-8 transition-all hover:border-white/10`}
+    >
+      <div className="mb-6 flex items-center gap-3">
+        <span className="text-[12px] font-mono text-zinc-500">{card.step}</span>
+        <div className="h-px flex-1 bg-white/5" />
+      </div>
+      <h3 className="mb-4 text-2xl font-semibold leading-tight tracking-tight text-white">
+        {card.title}
+      </h3>
+      <p className="text-[14px] leading-relaxed text-zinc-400">
+        {card.desc}
+      </p>
+      <div className="mt-8 border-t border-white/5 pt-6">
+        <p className="text-[13px] font-medium text-green-400">
+          {card.detail}
+        </p>
+      </div>
+    </motion.div>
+  );
+}
+
+/* =========================================================
+   RESULTS / TESTIMONIALS
+   ========================================================= */
+function ResultsSection() {
   const testimonials = useMemo(() => [
-    { name: "Ana G.", role: "Estudiante, 4 meses", text: "Siempre me dio pena hablar ingles. En Neutral encontre un espacio seguro donde equivocarme esta bien. Hoy doy presentaciones en mi trabajo sin miedo." },
-    { name: "Carlos M.", role: "Profesionista, 6 meses", text: "El metodo Neutro me ayudo a sonar profesional sin tratar de imitar un acento que no es mio. Mi equipo en Estados Unidos nota la diferencia." },
-    { name: "Valeria R.", role: "Estudiante, 3 meses", text: "Las sesiones con IA son increibles. Practico a las 11 de la noche y siempre hay alguien disponible para corregirme." },
-    { name: "Diego F.", role: "Ingeniero, 8 meses", text: "Me prepare para el TOEFL con ellos. Subi de 78 a 105 puntos en 4 meses. El simulacro semanal fue clave." },
+    {
+      quote: "En 4 meses pasé de temer las juntas en inglés a liderarlas. Mi jefe incluso comentó mi progreso.",
+      name: "Ana García",
+      role: "Product Manager, Byte",
+      number: "01",
+    },
+    {
+      quote: "El método Neutro es distinto. No te hacen imitar un acento gringo. Te enseñan a hablar claro y seguro siendo tú.",
+      name: "Carlos Mendoza",
+      role: "Ingeniero de Software, Stori",
+      number: "02",
+    },
+    {
+      quote: "Saqué 105 en TOEFL. Pensé que sería imposible. El simulacro semanal fue la clave.",
+      name: "Valeria Ramírez",
+      role: "Estudiante de maestría, ITAM",
+      number: "03",
+    },
   ], []);
 
   return (
-    <section id="testimonios" className="relative py-28">
+    <section id="resultados" className="relative bg-black py-32">
       <div className="mx-auto max-w-7xl px-6">
-        <div className="mb-12 max-w-2xl">
-          <p className="mb-3 font-mono text-xs font-medium uppercase tracking-[0.2em] text-brand-green">Testimonios</p>
-          <h2 className="font-display text-4xl font-bold leading-tight tracking-tighter text-white md:text-5xl">
-            Lo que dicen nuestros estudiantes
-          </h2>
+        <div className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <p className="mb-3 text-[12px] font-medium uppercase tracking-[0.2em] text-green-500">Resultados</p>
+            <h2 className="text-[clamp(2rem,5vw,4rem)] font-semibold leading-[1.05] tracking-tight text-white">
+              No solo lo decimos nosotros.
+            </h2>
+          </div>
+          <p className="max-w-md text-[15px] leading-relaxed text-zinc-500">
+            Historias reales de estudiantes que pasaron de "entiendo pero no hablo"
+            a presentar en inglés con confianza.
+          </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-px bg-white/5 md:grid-cols-3">
           {testimonials.map((t, i) => (
-            <motion.div
-              key={t.name}
-              initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.5, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="rounded-2xl border border-white/5 bg-white/[0.03] p-7"
-            >
-              <div className="mb-4 flex gap-1">
-                {Array.from({ length: 5 }).map((_, j) => (
-<span className="text-amber-400"><Star size={14} weight="fill" /></span>
-                ))}
-              </div>
-              <p className="mb-5 text-sm leading-relaxed text-white/80">{t.text}</p>
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-green/20 text-sm font-bold text-brand-green">
-                  {t.name.charAt(0)}
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-white">{t.name}</p>
-                  <p className="text-xs text-brand-muted">{t.role}</p>
-                </div>
-              </div>
-            </motion.div>
+            <TestimonialCard key={t.number} t={t} index={i} />
           ))}
         </div>
       </div>
@@ -383,115 +548,186 @@ function TestimonialsSection() {
   );
 }
 
-/* ---------- Pricing ---------- */
+function TestimonialCard({ t, index }: { t: any; index: number }) {
+  const reduceMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.3 });
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={reduceMotion ? false : { opacity: 0, y: 30 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.7, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
+      className="group bg-black p-8 transition-all hover:bg-zinc-950 md:p-10"
+    >
+      <p className="mb-2 font-mono text-[11px] text-zinc-600">{t.number} / 03</p>
+      <p className="mt-6 text-[19px] leading-relaxed text-white md:text-[22px]">
+        "{t.quote}"
+      </p>
+      <div className="mt-10 flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-800 text-[13px] font-medium text-white">
+          {t.name.charAt(0)}
+        </div>
+        <div>
+          <p className="text-[14px] font-medium text-white">{t.name}</p>
+          <p className="text-[12px] text-zinc-500">{t.role}</p>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/* =========================================================
+   PRICING — ULTRA MINIMAL
+   ========================================================= */
 function PricingSection() {
   const reduceMotion = useReducedMotion();
 
+  const plans = useMemo(() => [
+    {
+      name: "Mensual",
+      price: "$899",
+      period: "por mes",
+      desc: "Para empezar y ver cómo va. Sin compromiso.",
+      features: [
+        "4 sesiones 1:1 mensuales",
+        "Acceso completo a la IA",
+        "Ejercicios personalizados",
+        "Evaluación inicial",
+      ],
+      cta: "Empezar mensual",
+      highlight: false,
+    },
+    {
+      name: "Anual",
+      price: "$699",
+      period: "por mes",
+      desc: "El plan más popular. Ahorra $2,400 al año.",
+      features: [
+        "8 sesiones 1:1 mensuales",
+        "Workshops semanales",
+        "Preparación TOEFL/IELTS",
+        "Mentoría mensual",
+        "Certificado de avance",
+      ],
+      cta: "Elegir anual",
+      highlight: true,
+    },
+  ], []);
+
   return (
-    <section id="precios" className="relative py-28">
+    <section id="precios" className="relative bg-black py-32">
       <div className="mx-auto max-w-7xl px-6">
-        <div className="mb-16 max-w-2xl">
-          <p className="mb-3 font-mono text-xs font-medium uppercase tracking-[0.2em] text-brand-green">Planes</p>
-          <h2 className="font-display text-4xl font-bold leading-tight tracking-tighter text-white md:text-5xl">
-            Inversiones claras
+        <div className="mb-16 text-center">
+          <p className="mb-3 text-[12px] font-medium uppercase tracking-[0.2em] text-green-500">Precios</p>
+          <h2 className="mx-auto max-w-3xl text-[clamp(2rem,5vw,4rem)] font-semibold leading-[1.05] tracking-tight text-white">
+            Inversión clara. Retorno real.
           </h2>
-          <p className="mt-4 max-w-lg text-base leading-relaxed text-brand-muted">
-            Sin letras chiquitas. Un solo precio, todo incluido.
+          <p className="mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-zinc-400">
+            Sin letras chiquitas. Sin cargos sorpresa. Un solo precio, todo incluido.
           </p>
         </div>
 
-        <div className="grid gap-8 md:grid-cols-2">
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="rounded-2xl border border-white/5 bg-white/[0.03] p-8"
-          >
-            <h3 className="text-lg font-semibold text-white">Mensual</h3>
-            <div className="mt-4 flex items-baseline gap-1">
-              <span className="font-mono text-5xl font-bold text-white">$899</span>
-              <span className="text-sm text-brand-muted">/mes</span>
-            </div>
-            <p className="mt-1 text-sm text-brand-muted">Facturacion mensual, sin penalizacion</p>
-            <ul className="mt-8 space-y-3">
-              {["4 sesiones 1:1 por mes", "Acceso a IA conversacional 24/7", "Ejercicios personalizados", "Evaluacion mensual de progreso", "Grupo de practice en Discord"].map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm text-white/70">
-                  <span className="mt-0.5 shrink-0 text-brand-green"><CheckCircle size={16} weight="fill" /></span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <a href="#cta" className="mt-8 flex w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-6 py-3 text-sm font-medium text-white transition-all hover:bg-white/10 hover:border-white/20 active:scale-[0.98]">
-              Elegir mensual
-            </a>
-          </motion.div>
-
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="relative rounded-2xl border border-brand-green/30 bg-brand-green/[0.04] p-8"
-          >
-            <div className="absolute -top-3 left-8 inline-flex rounded-full bg-brand-green px-4 py-1 text-xs font-semibold text-brand-dark">
-              Mas popular
-            </div>
-            <h3 className="text-lg font-semibold text-white">Anual</h3>
-            <div className="mt-4 flex items-baseline gap-1">
-              <span className="font-mono text-5xl font-bold text-white">$699</span>
-              <span className="text-sm text-brand-muted">/mes</span>
-            </div>
-            <p className="mt-1 text-sm text-brand-green">Ahorras $2,400 al ano</p>
-            <ul className="mt-8 space-y-3">
-              {["Todo del plan mensual", "8 sesiones 1:1 por mes", "Workshops grupales semanales", "Curso intensivo TOEFL/IELTS", "Mentoria personalizada mensual", "Certificado de avance"].map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm text-white/70">
-                  <span className="mt-0.5 shrink-0 text-brand-green"><CheckCircle size={16} weight="fill" /></span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <a href="#cta" className="mt-8 flex w-full items-center justify-center gap-2 rounded-full bg-brand-green px-6 py-3 text-sm font-semibold text-brand-dark transition-all hover:bg-brand-green-light active:scale-[0.98]">
-              Elegir anual
-              <ArrowRight size={16} weight="bold" />
-            </a>
-          </motion.div>
+        <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+          {plans.map((plan, i) => (
+            <motion.div
+              key={plan.name}
+              initial={reduceMotion ? false : { opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.7, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className={`relative flex flex-col rounded-3xl border p-10 transition-all ${
+                plan.highlight
+                  ? "border-green-500/30 bg-green-500/[0.02]"
+                  : "border-white/5 bg-white/[0.02] hover:border-white/10"
+              }`}
+            >
+              {plan.highlight && (
+                <div className="absolute -top-3 left-10 inline-flex rounded-full bg-green-500 px-3 py-1 text-[11px] font-semibold text-black">
+                  Más popular
+                </div>
+              )}
+              <h3 className="text-[15px] font-medium text-zinc-400">{plan.name}</h3>
+              <div className="mt-4 flex items-baseline gap-2">
+                <span className="text-5xl font-semibold tracking-tight text-white">{plan.price}</span>
+                <span className="text-[14px] text-zinc-500">{plan.period}</span>
+              </div>
+              <p className="mt-3 text-[13px] text-zinc-500">{plan.desc}</p>
+              <div className="my-8 h-px bg-white/5" />
+              <ul className="space-y-3">
+                {plan.features.map((f) => (
+                  <li key={f} className="flex items-start gap-3 text-[14px] text-zinc-300">
+                    <span className="mt-0.5 text-green-500"><Check size={15} weight="bold" /></span>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="#cta"
+                className={`mt-10 inline-flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-[14px] font-medium transition-all active:scale-[0.98] ${
+                  plan.highlight
+                    ? "bg-white text-black hover:bg-zinc-200"
+                    : "border border-white/10 bg-white/5 text-white hover:bg-white/10 hover:border-white/20"
+                }`}
+              >
+                {plan.cta}
+              </a>
+            </motion.div>
+          ))}
         </div>
+
+        <p className="mt-10 text-center text-[13px] text-zinc-500">
+          Todos los planes incluyen 7 días de prueba. Si no te gusta, te devolvemos tu dinero.
+        </p>
       </div>
     </section>
   );
 }
 
-/* ---------- Final CTA ---------- */
+/* =========================================================
+   FINAL CTA
+   ========================================================= */
 function FinalCTA() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section id="cta" className="relative py-28">
-      <div className="absolute inset-0 overflow-hidden">
+    <section id="cta" className="relative overflow-hidden bg-black py-32">
+      <div className="absolute inset-0">
         <img src="/assets/atmosphere-bg.jpg" alt="" className="h-full w-full object-cover opacity-[0.06]" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-3xl px-6 text-center">
+      <div className="relative mx-auto max-w-4xl px-6 text-center">
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 30 }}
+          initial={reduceMotion ? false : { opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         >
-          <h2 className="font-display text-4xl font-bold leading-tight tracking-tighter text-white md:text-5xl">
-            Tu primera clase es gratis
-          </h2>
-          <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-brand-muted">
-            Agenda una sesion de diagnostico sin compromiso. Conoces a tu tutor, probamos el metodo y decides si es para ti.
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[12px] text-zinc-300 backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
+            Clase muestra gratis
           </p>
-          <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-            <a href="#" className="group inline-flex items-center gap-2 rounded-full bg-brand-green px-8 py-4 text-base font-semibold text-brand-dark transition-all hover:bg-brand-green-light active:scale-[0.98]">
-              Agendar clase muestra
-              <span className="group-hover:translate-x-1 transition-transform"><ArrowRight size={18} weight="bold" /></span>
-            </a>
-            <a href="#" className="inline-flex items-center gap-2 rounded-full border border-white/10 px-8 py-4 text-sm font-medium text-white/70 transition-all hover:border-white/20 hover:text-white">
-              Llamanos al 55 1234 5678
+          <h2 className="text-[clamp(2.5rem,7vw,5.5rem)] font-semibold leading-[1] tracking-tight text-white">
+            Tu primera clase,<br />sin costo. Sin compromiso.
+          </h2>
+          <p className="mx-auto mt-6 max-w-lg text-[17px] leading-relaxed text-zinc-400">
+            Agenda una sesión de 30 minutos. Conoces a tu tutor. Probamos el método.
+            Decides si es para ti.
+          </p>
+          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            <MagneticButton>
+              <a
+                href="#"
+                className="group inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-[15px] font-semibold text-black transition-all hover:bg-zinc-100 active:scale-[0.98]"
+              >
+                Agendar clase muestra
+                <ArrowRight size={16} weight="bold" />
+              </a>
+            </MagneticButton>
+            <a href="#" className="inline-flex items-center gap-2 text-[14px] text-zinc-400 transition-colors hover:text-white">
+              <span>o</span>
+              <span className="underline underline-offset-4 decoration-zinc-700">llámanos al 55 1234 5678</span>
             </a>
           </div>
         </motion.div>
@@ -500,27 +736,107 @@ function FinalCTA() {
   );
 }
 
-/* ---------- Footer ---------- */
+/* =========================================================
+   FOOTER
+   ========================================================= */
 function Footer() {
   return (
-    <footer className="border-t border-white/5 py-12">
+    <footer className="border-t border-white/5 bg-black py-16">
       <div className="mx-auto max-w-7xl px-6">
-        <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-green text-xs font-bold text-brand-dark font-display">NE</div>
-            <span className="text-sm font-medium text-white/60">Neutral English</span>
+        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+          <div className="max-w-xs">
+            <div className="flex items-center gap-2.5">
+              <div className="relative flex h-7 w-7 items-center justify-center rounded-md bg-white">
+                <span className="text-[11px] font-bold text-black tracking-tight">NE</span>
+              </div>
+              <span className="text-[15px] font-semibold tracking-tight text-white">Neutral English</span>
+            </div>
+            <p className="mt-4 text-[13px] leading-relaxed text-zinc-500">
+              Inglés empresarial para profesionales mexicanos.
+              Hecho en CDMX.
+            </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-brand-muted">
-            <a href="#" className="transition-colors hover:text-white">Terminos</a>
-            <a href="#" className="transition-colors hover:text-white">Privacidad</a>
-            <a href="#" className="transition-colors hover:text-white">FAQ</a>
-            <a href="#" className="transition-colors hover:text-white">Contacto</a>
+          <div className="grid grid-cols-2 gap-12 sm:grid-cols-3">
+            <div>
+              <p className="mb-4 text-[12px] font-medium text-zinc-400">Producto</p>
+              <ul className="space-y-3">
+                <li><a href="#programas" className="text-[13px] text-zinc-500 transition-colors hover:text-white">Programas</a></li>
+                <li><a href="#metodo" className="text-[13px] text-zinc-500 transition-colors hover:text-white">Método</a></li>
+                <li><a href="#precios" className="text-[13px] text-zinc-500 transition-colors hover:text-white">Precios</a></li>
+                <li><a href="#" className="text-[13px] text-zinc-500 transition-colors hover:text-white">Empresas</a></li>
+              </ul>
+            </div>
+            <div>
+              <p className="mb-4 text-[12px] font-medium text-zinc-400">Empresa</p>
+              <ul className="space-y-3">
+                <li><a href="#" className="text-[13px] text-zinc-500 transition-colors hover:text-white">Nosotros</a></li>
+                <li><a href="#resultados" className="text-[13px] text-zinc-500 transition-colors hover:text-white">Testimonios</a></li>
+                <li><a href="#" className="text-[13px] text-zinc-500 transition-colors hover:text-white">Blog</a></li>
+                <li><a href="#" className="text-[13px] text-zinc-500 transition-colors hover:text-white">Contacto</a></li>
+              </ul>
+            </div>
+            <div>
+              <p className="mb-4 text-[12px] font-medium text-zinc-400">Legal</p>
+              <ul className="space-y-3">
+                <li><a href="#" className="text-[13px] text-zinc-500 transition-colors hover:text-white">Términos</a></li>
+                <li><a href="#" className="text-[13px] text-zinc-500 transition-colors hover:text-white">Privacidad</a></li>
+                <li><a href="#" className="text-[13px] text-zinc-500 transition-colors hover:text-white">Reembolso</a></li>
+              </ul>
+            </div>
           </div>
-          <p className="text-xs text-brand-muted">
-            Neutral English 2026. Hecho en Mexico.
+        </div>
+        <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-white/5 pt-8 md:flex-row">
+          <p className="text-[12px] text-zinc-600">
+            Neutral English 2026. Todos los derechos reservados.
+          </p>
+          <p className="text-[12px] text-zinc-600">
+            Hecho con cuidado en CDMX.
           </p>
         </div>
       </div>
     </footer>
+  );
+}
+
+/* =========================================================
+   MAGNETIC BUTTON
+   ========================================================= */
+function MagneticButton({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const x = useRef(0);
+  const y = useRef(0);
+  const [, forceUpdate] = useState(0);
+
+  const handleMouseMove = useCallback((e: React.MouseEvent) => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const deltaX = e.clientX - centerX;
+    const deltaY = e.clientY - centerY;
+    x.current = deltaX * 0.15;
+    y.current = deltaY * 0.15;
+    forceUpdate((n) => n + 1);
+  }, []);
+
+  const handleMouseLeave = useCallback(() => {
+    x.current = 0;
+    y.current = 0;
+    forceUpdate((n) => n + 1);
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        transform: `translate(${x.current}px, ${y.current}px)`,
+        transition: "transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)",
+      }}
+      className="magnetic-wrap"
+    >
+      {children}
+    </div>
   );
 }
