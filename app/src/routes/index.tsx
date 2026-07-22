@@ -38,19 +38,29 @@ function HomePage() {
 /* ============ NEW LOGO (SVG) ============ */
 function BrandLogo({ size = 28 }: { size?: number }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <svg width={size} height={size} viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <div className="flex items-center gap-2.5" style={{ height: size }}>
+      <svg width={size * 0.85} height={size} viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id="mexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#34d399" />
             <stop offset="100%" stopColor="#059669" />
           </linearGradient>
         </defs>
-        <rect x="0" y="0" width="40" height="40" rx="10" fill="#0b1220" />
-        <path d="M12 12h10.5c3.5 0 6 2.5 6 6s-2.5 6-6 6H16l5 5H15l-5-5V12z" fill="url(#logoGrad)" />
-        <rect x="16" y="16" width="6" height="2" rx="1" fill="#070b14" />
+        {/* Stylized Mexico map silhouette */}
+        <path
+          d="M14 1.5C16 2 18 3.5 19.5 6C20.5 7.5 21 9 21 11C22 11.5 23.5 12.5 24.5 14C25.5 15.5 26 17.5 26 20C25.5 22 24 23.5 22.5 24.5C21 25.5 19.5 26 17.5 26C17 27.5 15.5 29.5 14 30.5C12.5 29.5 11 27.5 10.5 26C8.5 26 7 25.5 5.5 24.5C4 23.5 2.5 22 2 20C2 17.5 2.5 15.5 3.5 14C4.5 12.5 6 11.5 7 11C7 9 7.5 7.5 8.5 6C10 3.5 12 2 14 1.5Z"
+          fill="url(#mexGrad)"
+        />
+        <path
+          d="M10 7C12 6 14.5 5.5 16.5 7C17 9 16.5 11 15 12C13 13 11 13.5 9 12.5C8.5 10 9 8.5 10 7Z"
+          fill="white"
+          fillOpacity="0.15"
+        />
       </svg>
-      <span className="text-[15px] font-semibold tracking-tight text-white">Neutral English</span>
+      <div className="flex flex-col leading-none">
+        <span className="text-[13px] font-bold tracking-[0.18em] text-white">NEUTRAL</span>
+        <span className="mt-0.5 text-[10px] font-medium tracking-[0.28em] text-emerald-400">ENGLISH</span>
+      </div>
     </div>
   );
 }
