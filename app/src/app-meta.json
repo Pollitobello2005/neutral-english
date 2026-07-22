@@ -1,7 +1,8 @@
 {
   "og_title": "Neutral English — Habla ingles sin perder tu acento",
   "og_description": "Clases de ingles en Mexico con metodo Neutro. Aprende a hablar ingles con confianza, sin perder tu identidad.",
-  "og_image_url": "/assets/hero-student.jpg",
-  "favicon_url": "/assets/hero-student.jpg",
-  "og_video_url": null
+  "og_image_url": "https://neutral-english.higgsfield.app/assets/hero-student.jpg",
+  "favicon_url": "https://neutral-english.higgsfield.app/assets/hero-student.jpg",
+  "og_video_url": null,
+  "marketplace_cover_url": null
 }
